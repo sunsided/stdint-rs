@@ -15,11 +15,22 @@ effect and only exists for compatibility.
 
 ### C compiler requirement
 
-Building needs a working C compiler for your *target*, including when cross-compiling. It is
-found by the [`cc`](https://docs.rs/cc) crate.
+The widths of the `*_fast*` types are built in for targets whose C library fixes them. These need
+no C compiler for the target:
 
-**Use the same compiler and flags that build your C library.** Compilers can disagree about the
-`*_fast*` types on the same target, and a mismatch is not detected: it silently breaks the ABI.
+| Targets                               | `fast8` | `fast16` | `fast32` |
+|---------------------------------------|---------|----------|----------|
+| Linux with glibc and Android, 64-bit  | 8       | 64       | 64       |
+| Linux with glibc and Android, 32-bit  | 8       | 32       | 32       |
+| Linux with musl, Windows (MSVC), WASI | 8       | 32       | 32       |
+| Apple, Windows (GNU)                  | 8       | 16       | 32       |
+| FreeBSD, OpenBSD                      | 32      | 32       | 32       |
+
+All other targets, such as bare-metal ones, UEFI, `wasm32-unknown-unknown` and Emscripten, need a
+working C compiler for the *target*. It is found by the [`cc`](https://docs.rs/cc) crate.
+
+**There, use the same compiler and flags that build your C library.** Compilers can disagree about
+the `*_fast*` types on the same target, and a mismatch is not detected: it silently breaks the ABI.
 For example, the host GCC on `x86_64` Linux reports a 64-bit `int_fast16_t` for
 `x86_64-unknown-uefi`, while freestanding Clang uses 16 bits. Select the compiler through
 environment variables:
@@ -30,11 +41,16 @@ $ export CFLAGS_x86_64_unknown_uefi=-ffreestanding
 $ cargo build --target x86_64-unknown-uefi
 ```
 
+Set `STDINT_PROBE=1` to ask the C compiler on the built-in targets too. This is needed if your C
+library does not use the platform's headers, for example because it is built with `-ffreestanding`.
+
+For WebAssembly, only the WASI targets are built in. `wasm32-unknown-unknown` has no C library of its
+own, and Emscripten has changed these types between versions.
+
 ### Type widths
 
 Note that the platform-dependent aliases (the `*_fast*` family and `intmax_t`/`uintmax_t`)
-are resolved at build time from your target's C toolchain headers, so their exact underlying
-type depends on the target. For example, [docs.rs](https://docs.rs/stdint/latest/stdint/type.int_fast16_t.html)
+are resolved at build time, so their exact underlying type depends on the target. For example, [docs.rs](https://docs.rs/stdint/latest/stdint/type.int_fast16_t.html)
 builds on `x86_64` Linux, where `int_fast16_t` resolves to a 64-bit integer; on a target such as
 `x86_64-unknown-linux-musl` the same alias is 32 bits wide.
 
