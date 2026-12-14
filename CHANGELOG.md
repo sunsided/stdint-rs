@@ -21,7 +21,7 @@ This project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Replaced `bindgen` with a C preprocessor probe run through the `cc` crate.
 - Enabled Windows builds in CI and added checks for `wasm32-unknown-unknown` and
   `x86_64-unknown-none`.
-- Added tests for the exact widths of the `fast` types.
+- Added tests that compare every type's size, alignment and signedness with the C compiler.
 
 ## [1.1.0] - 2026-04-12
 
