@@ -3,21 +3,34 @@
 Provides C99 integer types such as `uint_fast16_t`, `uint_least16_t` etc. for interfacing with
 C libraries that use them in both standard and `no_std` environments. Inspired by Vojtech Kral's [C99](https://github.com/vojtechkral/rust-c99) crate.
 
-The library defaults to use the `std` crate. You can therefore
-simply add the dependency to your `Cargo.toml` file:
+Add the dependency to your `Cargo.toml` file:
 
 ```toml
 [dependencies]
 stdint = "1"
 ```
 
-To use the library in `no_std` environment, disable the use of
-default features:
+The crate is always `no_std`, so this works in both environments. The `std` feature has no
+effect and only exists for compatibility.
 
-```toml
-[dependencies]
-stdint = { version = "1", default-features = false }
+### C compiler requirement
+
+Building needs a working C compiler for your *target*, including when cross-compiling. It is
+found by the [`cc`](https://docs.rs/cc) crate.
+
+**Use the same compiler and flags that build your C library.** Compilers can disagree about the
+`*_fast*` types on the same target, and a mismatch is not detected: it silently breaks the ABI.
+For example, the host GCC on `x86_64` Linux reports a 64-bit `int_fast16_t` for
+`x86_64-unknown-uefi`, while freestanding Clang uses 16 bits. Select the compiler through
+environment variables:
+
+```shell
+$ export CC_x86_64_unknown_uefi=clang
+$ export CFLAGS_x86_64_unknown_uefi=-ffreestanding
+$ cargo build --target x86_64-unknown-uefi
 ```
+
+### Type widths
 
 Note that the platform-dependent aliases (the `*_fast*` family and `intmax_t`/`uintmax_t`)
 are resolved at build time from your target's C toolchain headers, so their exact underlying
@@ -38,12 +51,6 @@ fn int16() {
     assert!(size_of::<uint_least16_t>() >= 2);
     assert!(size_of::<uint_fast16_t>() >= 2);
 }
-```
-
-To execute the tests in `no_std` mode, run
-
-```shell
-$ cargo test --no-default-features
 ```
 
 ### Types of defined sizes

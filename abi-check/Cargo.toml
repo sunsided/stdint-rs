@@ -1,0 +1,11 @@
+[package]
+name = "abi-check"
+version = "0.0.0"
+description = "Test helper that reports how the C compiler lays out the stdint types"
+license = "BSD-2-Clause"
+edition = "2021"
+rust-version = "1.70.0"
+publish = false
+
+[build-dependencies]
+cc = "1"

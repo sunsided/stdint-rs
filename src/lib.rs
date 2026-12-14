@@ -5,10 +5,11 @@
 //! environments.
 //!
 //! Exact-width integer aliases (`int8_t`, `uint16_t`, etc.) map to Rust
-//! primitives. Platform-dependent aliases (`int_fast*`, `int_least*`,
-//! `intptr_t`, `size_t`, etc.) are generated from the target C toolchain.
+//! primitives, as do `int_least*`, `intptr_t`, `size_t` and their relatives.
+//! Only the `int_fast*`/`uint_fast*` family and `intmax_t`/`uintmax_t` are
+//! generated from the target C toolchain.
 
-#![cfg_attr(not(feature = "std"), no_std)]
+#![no_std]
 #![allow(non_camel_case_types)]
 
 /// Aliases generated at build time by probing the target C toolchain. Holds only
@@ -123,16 +124,16 @@ pub use generated::intmax_t;
 /// Maximum-width unsigned integer type.
 pub use generated::uintmax_t;
 
-/// Signed integer type capable of holding a pointer to [`std::ffi::c_void`] or [`core::ffi::c_void`].
+/// Signed integer type capable of holding a pointer to [`core::ffi::c_void`].
 pub type intptr_t = isize;
 
-/// Unsigned integer type capable of holding a pointer to [`std::ffi::c_void`] or [`core::ffi::c_void`].
+/// Unsigned integer type capable of holding a pointer to [`core::ffi::c_void`].
 pub type uintptr_t = usize;
 
 /// Constants for the types exported by this crate.
 ///
 /// Because each alias resolves to a concrete Rust primitive, these are simply the
-/// corresponding `MIN`/`MAX` associated constants (e.g. [`INT_FAST16_MAX`] equals
+/// corresponding `MIN`/`MAX` associated constants (e.g. [`consts::INT_FAST16_MAX`] equals
 /// [`int_fast16_t::MAX`]). They are re-exposed here under their C99 names for
 /// convenience when porting C code.
 pub mod consts {
@@ -270,10 +271,7 @@ mod tests {
     use super::consts::*;
     use super::*;
 
-    #[cfg(not(feature = "std"))]
     use core::mem::size_of;
-    #[cfg(feature = "std")]
-    use std::mem::size_of;
 
     #[test]
     fn int8() {
