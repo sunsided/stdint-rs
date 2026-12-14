@@ -56,12 +56,74 @@ jobs:
         target:
           - wasm32-unknown-unknown
           - x86_64-unknown-none
+          # Has no C compiler on this runner, so this only builds with built-in widths.
+          - aarch64-apple-darwin
     steps:
       - uses: actions/checkout@v4
       - name: Install target
         run: rustup target add ${{ matrix.target }}
       - name: Check
         run: cargo check --target ${{ matrix.target }} --verbose
+
+  build-targets:
+    needs: lint
+    name: Test (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - target: i686-unknown-linux-gnu
+            os: ubuntu-latest
+            packages: gcc-multilib
+          - target: x86_64-unknown-linux-musl
+            os: ubuntu-latest
+            packages: musl-tools
+          - target: x86_64-pc-windows-gnu
+            os: windows-latest
+    env:
+      CC_x86_64_unknown_linux_musl: musl-gcc
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install C toolchain
+        if: matrix.packages
+        run: sudo apt-get update && sudo apt-get install -y ${{ matrix.packages }}
+      - name: Install target
+        run: rustup target add ${{ matrix.target }}
+      - name: Run tests
+        run: cargo test --target ${{ matrix.target }} --verbose
+
+  android:
+    needs: lint
+    name: Check widths (${{ matrix.target }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - target: aarch64-linux-android
+            clang: aarch64-linux-android24-clang
+          - target: armv7-linux-androideabi
+            clang: armv7a-linux-androideabi24-clang
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install target
+        run: rustup target add ${{ matrix.target }}
+      # The tests cannot run here, so turn the generated aliases into C assertions.
+      - name: Compare built-in and probed widths with the NDK
+        run: |
+          export TARGET_CC="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/$CLANG"
+          check() {
+            cargo check --target "$TARGET" --target-dir "$1"
+            echo '#include <stdint.h>' > "$1.c"
+            find "$1/$TARGET" -name types.rs -exec cat {} + |
+              sed -nE 's|^pub type (\w+) = [iu]([0-9]+);|_Static_assert(sizeof(\1) * 8 == \2, "\1");|p' >> "$1.c"
+            test "$(grep -c _Static_assert "$1.c")" -eq 10
+            "$TARGET_CC" -fsyntax-only "$1.c"
+          }
+          check target/built-in
+          STDINT_PROBE=1 check target/probed
+        env:
+          TARGET: ${{ matrix.target }}
+          CLANG: ${{ matrix.clang }}
 
   build-std:
     needs: lint
@@ -72,6 +134,10 @@ jobs:
       - uses: taiki-e/install-action@nextest
       - name: Run tests
         run: cargo nextest run --verbose
+      - name: Run tests with the C probe
+        run: cargo nextest run --verbose
+        env:
+          STDINT_PROBE: 1
 
   build-others:
     needs:
@@ -89,3 +155,7 @@ jobs:
       - uses: taiki-e/install-action@nextest
       - name: Run tests
         run: cargo nextest run --verbose
+      - name: Run tests with the C probe
+        run: cargo nextest run --verbose
+        env:
+          STDINT_PROBE: 1
