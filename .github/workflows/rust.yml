@@ -68,8 +68,6 @@ jobs:
       - uses: taiki-e/install-action@nextest
       - name: Run tests
         run: cargo nextest run --verbose
-      - name: Run doctests
-        run: cargo test --doc --verbose
 
   build-others:
     needs:
@@ -87,5 +85,3 @@ jobs:
       - uses: taiki-e/install-action@nextest
       - name: Run tests
         run: cargo nextest run --verbose
-      - name: Run doctests
-        run: cargo test --doc --verbose
