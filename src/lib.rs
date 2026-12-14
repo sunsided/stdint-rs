@@ -7,13 +7,14 @@
 //! Exact-width integer aliases (`int8_t`, `uint16_t`, etc.) map to Rust
 //! primitives, as do `int_least*`, `intptr_t`, `size_t` and their relatives.
 //! Only the `int_fast*`/`uint_fast*` family and `intmax_t`/`uintmax_t` are
-//! generated from the target C toolchain.
+//! resolved at build time: from a table for targets whose C library fixes them,
+//! otherwise from the target C toolchain.
 
 #![no_std]
 #![allow(non_camel_case_types)]
 
-/// Aliases generated at build time by probing the target C toolchain. Holds only
-/// the types whose width is implementation-defined (the `fast` family and the
+/// Aliases generated at build time from a table of known targets or by probing
+/// the target C toolchain. Holds only the types whose width is implementation-defined (the `fast` family and the
 /// maximum-width types); see `build.rs` and `src/probe.c`.
 mod generated {
     #![allow(non_camel_case_types)]

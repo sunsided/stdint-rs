@@ -7,8 +7,11 @@ This project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
-- Building now requires a working C compiler for the target instead of libclang. When
-  cross-compiling, install one or select it with `CC_<target>` and `CFLAGS_<target>`.
+- Building no longer requires libclang. Common targets (Linux with glibc or musl, Android, Apple,
+  Windows, WASI, FreeBSD and OpenBSD) use built-in type widths and need no C compiler for the
+  target. Set `STDINT_PROBE=1` to ask the C compiler there too.
+- All other targets now require a working C compiler for the target. When cross-compiling, install
+  one or select it with `CC_<target>` and `CFLAGS_<target>`.
 - The crate is now always `no_std`. The `std` feature is kept for compatibility but has no effect.
 
 ### Fixed
