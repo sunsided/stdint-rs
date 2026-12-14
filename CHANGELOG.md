@@ -12,8 +12,9 @@ This project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Building now requires a working C compiler for the target instead of libclang. When
   cross-compiling, install one or select it with `CC_<target>` and `CFLAGS_<target>`.
 - The `int_fast*` and `uint_fast*` types can have a different width than in 1.1.0 on targets where
-  C compilers disagree, such as bare-metal ones. They now follow the compiler selected by `cc`
-  instead of libclang. Use the compiler and flags that build your C library.
+  C compilers disagree, such as bare-metal ones. They now follow the target's C compiler
+  instead of libclang. Set `CC_<target>` and `CFLAGS_<target>` to the compiler and flags that
+  build your C library.
 - The crate is now always `no_std`. The `std` feature is kept for compatibility but has no effect.
 
 ### Fixed
