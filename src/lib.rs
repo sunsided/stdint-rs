@@ -356,6 +356,47 @@ mod tests {
         assert_eq!(uint_least64_t::MAX, UINT_LEAST64_MAX as _);
     }
 
+    /// Asserts the exact byte sizes of the 16-bit and 32-bit `fast` types.
+    #[cfg(any(
+        all(target_os = "linux", any(target_env = "gnu", target_env = "musl")),
+        target_os = "macos",
+        target_env = "msvc"
+    ))]
+    fn assert_fast_sizes(fast16: usize, fast32: usize) {
+        assert_eq!(size_of::<int_fast16_t>(), fast16);
+        assert_eq!(size_of::<uint_fast16_t>(), fast16);
+        assert_eq!(size_of::<int_fast32_t>(), fast32);
+        assert_eq!(size_of::<uint_fast32_t>(), fast32);
+    }
+
+    /// glibc defines both types as `long`.
+    #[cfg(all(target_os = "linux", target_env = "gnu"))]
+    #[test]
+    fn fast_sizes_glibc() {
+        assert_fast_sizes(size_of::<usize>(), size_of::<usize>());
+    }
+
+    /// musl defines both types as `int`.
+    #[cfg(all(target_os = "linux", target_env = "musl"))]
+    #[test]
+    fn fast_sizes_musl() {
+        assert_fast_sizes(4, 4);
+    }
+
+    /// Apple's headers use the exact-width types.
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn fast_sizes_macos() {
+        assert_fast_sizes(2, 4);
+    }
+
+    /// Microsoft's headers define both types as `int`.
+    #[cfg(target_env = "msvc")]
+    #[test]
+    fn fast_sizes_msvc() {
+        assert_fast_sizes(4, 4);
+    }
+
     #[test]
     fn intmax() {
         assert!(size_of::<intmax_t>() >= 8);
