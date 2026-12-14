@@ -3,6 +3,26 @@
 All notable changes to this project will be documented in this file.
 This project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Building now requires a working C compiler for the target instead of libclang. When
+  cross-compiling, install one or select it with `CC_<target>` and `CFLAGS_<target>`.
+- The crate is now always `no_std`. The `std` feature is kept for compatibility but has no effect.
+
+### Fixed
+
+- Building for targets without `std` no longer requires disabling default features.
+- The build now fails if the C headers report a type width that C99 forbids.
+
+### Internal
+
+- Replaced `bindgen` with a C preprocessor probe run through the `cc` crate.
+- Enabled Windows builds in CI and added checks for `wasm32-unknown-unknown` and
+  `x86_64-unknown-none`.
+- Added tests for the exact widths of the `fast` types.
+
 ## [1.1.0] - 2026-04-12
 
 [1.1.0]: https://github.com/sunsided/stdint-rs/releases/tag/v1.1.0

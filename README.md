@@ -13,6 +13,25 @@ stdint = "1"
 The crate is always `no_std`, so this works in both environments. The `std` feature has no
 effect and only exists for compatibility.
 
+### C compiler requirement
+
+Building needs a working C compiler for your *target*, including when cross-compiling. It is
+found by the [`cc`](https://docs.rs/cc) crate.
+
+**Use the same compiler and flags that build your C library.** Compilers can disagree about the
+`*_fast*` types on the same target, and a mismatch is not detected: it silently breaks the ABI.
+For example, the host GCC on `x86_64` Linux reports a 64-bit `int_fast16_t` for
+`x86_64-unknown-uefi`, while freestanding Clang uses 16 bits. Select the compiler through
+environment variables:
+
+```shell
+$ export CC_x86_64_unknown_uefi=clang
+$ export CFLAGS_x86_64_unknown_uefi=-ffreestanding
+$ cargo build --target x86_64-unknown-uefi
+```
+
+### Type widths
+
 Note that the platform-dependent aliases (the `*_fast*` family and `intmax_t`/`uintmax_t`)
 are resolved at build time from your target's C toolchain headers, so their exact underlying
 type depends on the target. For example, [docs.rs](https://docs.rs/stdint/latest/stdint/type.int_fast16_t.html)
