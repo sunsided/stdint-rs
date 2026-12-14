@@ -26,6 +26,7 @@ const EXPECTED: &[&str] = &[
 ];
 
 /// Environment variable that forces the probe even on targets with known widths.
+/// Only its presence counts, so any value works, including `0`.
 const FORCE_PROBE: &str = "STDINT_PROBE";
 
 /// Writes the aliases to `$OUT_DIR/types.rs`.

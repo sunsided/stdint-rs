@@ -41,8 +41,9 @@ $ export CFLAGS_x86_64_unknown_uefi=-ffreestanding
 $ cargo build --target x86_64-unknown-uefi
 ```
 
-Set `STDINT_PROBE=1` to ask the C compiler on the built-in targets too. This is needed if your C
-library does not use the platform's headers, for example because it is built with `-ffreestanding`.
+Set `STDINT_PROBE=1` to ask the C compiler on the built-in targets too. Any value has this effect,
+even `0`; unset the variable to use the built-in widths. The probe is needed if your C library
+does not use the platform's headers, for example because it is built with `-ffreestanding`.
 
 For WebAssembly, only the WASI targets are built in. `wasm32-unknown-unknown` has no C library of its
 own, and Emscripten has changed these types between versions.
