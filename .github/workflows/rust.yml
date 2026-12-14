@@ -43,6 +43,22 @@ jobs:
       - name: Build
         run: cargo build --verbose
 
+  cross:
+    needs: lint
+    name: Check (${{ matrix.target }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        target:
+          - wasm32-unknown-unknown
+          - x86_64-unknown-none
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install target
+        run: rustup target add ${{ matrix.target }}
+      - name: Check
+        run: cargo check --target ${{ matrix.target }} --verbose
+
   build-std:
     needs: lint
     name: Build and Test (ubuntu)

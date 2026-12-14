@@ -3,21 +3,15 @@
 Provides C99 integer types such as `uint_fast16_t`, `uint_least16_t` etc. for interfacing with
 C libraries that use them in both standard and `no_std` environments. Inspired by Vojtech Kral's [C99](https://github.com/vojtechkral/rust-c99) crate.
 
-The library defaults to use the `std` crate. You can therefore
-simply add the dependency to your `Cargo.toml` file:
+Add the dependency to your `Cargo.toml` file:
 
 ```toml
 [dependencies]
 stdint = "1"
 ```
 
-To use the library in `no_std` environment, disable the use of
-default features:
-
-```toml
-[dependencies]
-stdint = { version = "1", default-features = false }
-```
+The crate is always `no_std`, so this works in both environments. The `std` feature has no
+effect and only exists for compatibility.
 
 Note that the platform-dependent aliases (the `*_fast*` family and `intmax_t`/`uintmax_t`)
 are resolved at build time from your target's C toolchain headers, so their exact underlying
@@ -38,12 +32,6 @@ fn int16() {
     assert!(size_of::<uint_least16_t>() >= 2);
     assert!(size_of::<uint_fast16_t>() >= 2);
 }
-```
-
-To execute the tests in `no_std` mode, run
-
-```shell
-$ cargo test --no-default-features
 ```
 
 ### Types of defined sizes
