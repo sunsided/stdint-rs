@@ -17,6 +17,21 @@
 
 #include <stdint.h>
 
+/*
+ * 64-bit Android defines these types as 64-bit integers but their limits as
+ * 32-bit ones. Follow the types, since they determine the ABI.
+ */
+#if defined(__BIONIC__) && defined(__LP64__)
+#undef INT_FAST16_MAX
+#undef INT_FAST32_MAX
+#undef UINT_FAST16_MAX
+#undef UINT_FAST32_MAX
+#define INT_FAST16_MAX INT64_MAX
+#define INT_FAST32_MAX INT64_MAX
+#define UINT_FAST16_MAX UINT64_MAX
+#define UINT_FAST32_MAX UINT64_MAX
+#endif
+
 /* ---- signed fast types ---------------------------------------------------- */
 
 #if INT_FAST8_MAX == INT8_MAX
